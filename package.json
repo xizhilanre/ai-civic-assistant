@@ -1,0 +1,17 @@
+{
+  "name": "ai-civic-assistant",
+  "version": "0.1.0",
+  "description": "AI民生百事通——面向居民的一站式智能办事助手",
+  "private": true,
+  "scripts": {},
+  "keywords": [
+    "ai",
+    "civic-service",
+    "community",
+    "assistant",
+    "llm",
+    "rag"
+  ],
+  "author": "xizhilanre",
+  "license": "MIT"
+}
