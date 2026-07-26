@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI 民生百事通 · 高保真原型</title>
+<style>
+:root{
+  --primary:#2E5AAC;
+  --primary-dark:#244A8C;
+  --primary-bg:#EAF0F8;
+  --accent:#F5943D;
+  --accent-dark:#E07F2A;
+  --accent-bg:#FDF1E6;
+  --bg:#F7F8FA;
+  --card:#FFFFFF;
+  --shadow-card:0 2px 8px rgba(0,0,0,0.06);
+  --success:#3CB371;
+  --success-bg:#E8F5EE;
+  --danger:#E85D5D;
+  --danger-bg:#FCEDED;
+  --warn:#F0A93A;
+  --warn-bg:#FDF5E6;
+  --warn-border:#F0A93A;
+  --text:#1F2933;
+  --text-sub:#6B7785;
+  --text-light:#9CA3AF;
+  --border:#E5E7EB;
+  --border-light:#F0F1F3;
+  --radius:14px;
+  --radius-sm:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;background:#DDE3EC;color:var(--text);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{min-height:100vh}
+.app{max-width:430px;margin:0 auto;background:var(--bg);min-height:100vh;position:relative;box-shadow:0 0 40px rgba(0,0,0,.1);overflow:hidden}
+.page{display:none;min-height:100vh;animation:fadeIn .25s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* 线性图标 */
+.ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:inline-block;flex-shrink:0;vertical-align:middle}
+.ic-sm{width:18px;height:18px}
+.ic-lg{width:28px;height:28px}
+
+/* 顶部导航栏 */
+.navbar{background:var(--primary);color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;min-height:52px}
+.navbar .nav-title{font-size:18px;font-weight:600}
+.navbar .nav-back,.navbar .nav-action{width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:8px;color:#fff}
+.navbar .nav-back:active,.navbar .nav-action:active{background:rgba(255,255,255,.15)}
+
+/* 内容容器 */
+.content{padding:14px}
+.content.has-tabbar{padding-bottom:84px}
+.content.has-actionbar{padding-bottom:76px}
+
+/* 卡片 */
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow-card)}
+.card-title{font-size:17px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.card-title .ct-ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.card-sub{font-size:14px;color:var(--text-sub);line-height:1.6}
+
+/* 按钮 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:var(--radius-sm);font-size:16px;font-weight:500;border:none;cursor:pointer;transition:opacity .15s;font-family:inherit;white-space:nowrap}
+.btn:active{opacity:.85}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-outline{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
+.btn-ghost{background:var(--primary-bg);color:var(--primary)}
+.btn-block{width:100%}
+.btn-sm{min-height:38px;padding:0 14px;font-size:14px}
+.btn[disabled]{background:#D1D5DB;color:#fff;cursor:not-allowed}
+
+/* 输入框 */
+.input{width:100%;padding:14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:16px;background:#FAFBFC;color:var(--text);outline:none;font-family:inherit;line-height:1.6}
+.input:focus{border-color:var(--primary);background:#fff}
+textarea.input{resize:none}
+
+/* 标签胶囊 */
+.chip{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:20px;font-size:14px;background:var(--primary-bg);color:var(--primary);cursor:pointer;border:1.5px solid transparent;font-family:inherit}
+.chip.outline{background:#fff;border-color:var(--border);color:var(--text-sub)}
+.chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.chip.accent{background:var(--accent-bg);color:var(--accent-dark)}
+.chip.success{background:var(--success-bg);color:var(--success)}
+.chip.warn{background:var(--warn-bg);color:var(--warn)}
+
+/* 状态标签 */
+.tag{display:inline-flex;align-items:center;gap:3px;font-size:13px;padding:3px 8px;border-radius:6px;font-weight:500}
+.tag.must{background:var(--danger-bg);color:var(--danger)}
+.tag.may{background:var(--warn-bg);color:var(--warn)}
+.tag.ok{background:var(--success-bg);color:var(--success)}
+
+/* ===== 首页 ===== */
+.home-hero{background:var(--primary);padding:18px 16px 64px;color:#fff;position:relative}
+.home-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24px;background:var(--bg);border-radius:24px 24px 0 0}
+.home-hero .brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.home-hero .logo{width:42px;height:42px;border-radius:10px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;color:#fff}
+.home-hero .brand-name{font-size:19px;font-weight:700}
+.home-hero .brand-slogan{font-size:13px;opacity:.9;margin-top:2px}
+.home-hero .value-line{font-size:16px;font-weight:600;margin-bottom:4px}
+.home-hero .value-sub{font-size:14px;opacity:.9}
+.home-hero .who-chips{display:flex;gap:8px;margin-top:14px}
+.home-hero .who-chips .chip{background:rgba(255,255,255,.16);color:#fff;font-size:13px;padding:6px 12px;border:1.5px solid transparent}
+.home-hero .who-chips .chip.active{background:#fff;color:var(--primary);border-color:#fff}
+.home-ask{margin:-48px 14px 0;position:relative;z-index:5}
+.home-ask .ask-card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 4px 16px rgba(46,90,172,.12)}
+.home-ask .ask-input{width:100%;border:none;font-size:16px;outline:none;font-family:inherit;min-height:52px;color:var(--text);line-height:1.6}
+.home-ask .ask-input::placeholder{color:var(--text-light)}
+.home-ask .ask-tip{display:block;font-size:13px;color:var(--text-light);margin:8px 0 12px}
+.section-title{font-size:17px;font-weight:600;color:var(--text);margin:20px 14px 10px;display:flex;align-items:center;justify-content:space-between}
+.section-title .more{font-size:13px;color:var(--text-sub);font-weight:400;cursor:pointer;display:flex;align-items:center;gap:2px}
+
+.upload-entry-card .ue-text .t{font-size:15px;font-weight:500;color:var(--text);margin-bottom:4px}
+.upload-entry-card .ue-text .s{font-size:13px;color:var(--text-sub);line-height:1.6}
+.ue-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat-item{background:#fff;border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:var(--shadow-card)}
+.cat-item:active{transform:scale(.98)}
+.cat-item .ci-ic{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cat-item .ci-t{font-size:15px;font-weight:600;color:var(--text)}
+.cat-item .ci-s{font-size:12px;color:var(--text-sub);margin-top:2px}
+
+.list-item{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border-light);cursor:pointer}
+.list-item:last-child{border-bottom:none}
+.list-item:active{opacity:.6}
+.list-item .li-ic{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.list-item .li-main{flex:1}
+.list-item .li-t{font-size:15px;color:var(--text)}
+.list-item .li-s{font-size:12px;color:var(--text-light);margin-top:2px}
+.list-item .li-arrow{color:var(--text-light)}
+
+/* ===== 问答页 ===== */
+.chat-who{display:flex;gap:8px;padding:12px 14px;background:#fff;border-bottom:1px solid var(--border-light)}
+.chat-bubbles{padding:14px}
+.bubble{max-width:84%;margin-bottom:14px}
+.bubble.user{margin-left:auto}
+.bubble .b-role{font-size:12px;color:var(--text-light);margin-bottom:5px;display:flex;align-items:center;gap:4px}
+.bubble.user .b-role{justify-content:flex-end}
+.bubble .b-box{padding:13px 15px;border-radius:14px;font-size:15px;line-height:1.6}
+.bubble.user .b-box{background:var(--primary);color:#fff;border-bottom-right-radius:4px}
+.bubble.ai .b-box{background:#fff;color:var(--text);border-bottom-left-radius:4px;box-shadow:var(--shadow-card)}
+.chat-preview{margin:0 14px 14px}
+.chat-preview .pv-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.chat-preview .pv-head .pv-tag{background:var(--accent);color:#fff;font-size:12px;padding:3px 9px;border-radius:6px;font-weight:500}
+.chat-preview .pv-head .pv-title{font-size:15px;font-weight:600}
+.pv-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.pv-grid .pv-cell{background:#FAFBFC;border-radius:8px;padding:11px}
+.pv-grid .pv-cell .pl{font-size:12px;color:var(--text-sub)}
+.pv-grid .pv-cell .pv{font-size:19px;font-weight:700;color:var(--primary);margin-top:3px}
+.pv-grid .pv-cell .pv small{font-size:13px;font-weight:400;color:var(--text-sub)}
+.chat-input-bar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--border-light);padding:10px 12px;display:flex;gap:8px;align-items:flex-end}
+.chat-input-bar textarea{flex:1;border:1.5px solid var(--border);border-radius:10px;padding:11px;font-size:15px;resize:none;max-height:80px;outline:none;font-family:inherit;line-height:1.5}
+.chat-input-bar .send-btn{width:44px;height:44px;border-radius:10px;background:var(--accent);color:#fff;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.suggest-chips{display:flex;gap:8px;overflow-x:auto;padding:12px 14px;-webkit-overflow-scrolling:touch}
+.suggest-chips::-webkit-scrollbar{display:none}
+
+/* ===== 上传页 ===== */
+.upload-zone{border:2px dashed var(--border);border-radius:14px;padding:30px 16px;text-align:center;background:#FAFBFC;margin-bottom:14px}
+.upload-zone .uz-ic{color:var(--primary);margin-bottom:10px;display:flex;justify-content:center}
+.upload-zone .uz-t{font-size:16px;font-weight:500;color:var(--text)}
+.upload-zone .uz-s{font-size:13px;color:var(--text-sub);margin-top:5px}
+.upload-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.upload-btns .ub{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:14px 6px;text-align:center;cursor:pointer;color:var(--text-sub)}
+.upload-btns .ub:active{border-color:var(--primary);background:var(--primary-bg);color:var(--primary)}
+.upload-btns .ub .ub-ic{display:flex;justify-content:center;margin-bottom:5px;color:var(--primary)}
+.upload-btns .ub .ub-t{font-size:13px}
+.file-item{display:flex;align-items:center;gap:12px;padding:13px;background:#fff;border-radius:10px;margin-bottom:8px;box-shadow:var(--shadow-card)}
+.file-item .fi-thumb{width:46px;height:46px;border-radius:8px;background:var(--primary-bg);display:flex;align-items:center;justify-content:center;color:var(--primary);flex-shrink:0}
+.file-item .fi-main{flex:1}
+.file-item .fi-name{font-size:14px;font-weight:500;color:var(--text)}
+.file-item .fi-meta{font-size:12px;color:var(--text-light);margin-top:2px}
+.file-item .fi-del{color:var(--text-light);cursor:pointer;padding:6px;display:flex}
+
+/* ===== 高频事项导航 ===== */
+.cat-banner{background:linear-gradient(135deg,var(--primary),#3A6FC4);padding:22px 16px;color:#fff;border-radius:0 0 20px 20px;margin-bottom:14px}
+.cat-banner .cb-t{font-size:19px;font-weight:700;margin-bottom:6px}
+.cat-banner .cb-s{font-size:14px;opacity:.92;line-height:1.6}
+.cat-cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.cat-cat-grid .ccg{background:#fff;border-radius:12px;padding:18px 12px;text-align:center;cursor:pointer;box-shadow:var(--shadow-card)}
+.cat-cat-grid .ccg:active{transform:scale(.97)}
+.cat-cat-grid .ccg .ic{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.cat-cat-grid .ccg .t{font-size:15px;font-weight:600;color:var(--text)}
+.cat-cat-grid .ccg .s{font-size:12px;color:var(--text-sub);margin-top:3px}
+
+/* ===== 模板详情 ===== */
+.tpl-head{background:#fff;padding:20px 16px;border-bottom:1px solid var(--border-light)}
+.tpl-head .th-cat{font-size:13px;color:var(--accent-dark);font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.tpl-head .th-title{font-size:21px;font-weight:700;color:var(--text);line-height:1.4}
+.tpl-head .th-desc{font-size:14px;color:var(--text-sub);margin-top:10px;line-height:1.7}
+.tpl-quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+
+/* 适用判断行 */
+.fit-row{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid var(--border-light)}
+.fit-row:last-child{border-bottom:none}
+.fit-row .fr-ic{width:24px;height:24px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.fit-row .fr-ic.yes{background:var(--success-bg);color:var(--success)}
+.fit-row .fr-ic.no{background:var(--danger-bg);color:var(--danger)}
+.fit-row .fr-ic.ques{background:var(--warn-bg);color:var(--warn)}
+.fit-row .fr-text{flex:1;font-size:15px;color:var(--text);line-height:1.6}
+
+/* 材料表 */
+.mat-table{width:100%;border-collapse:collapse}
+.mat-table th{font-size:13px;color:var(--text-sub);text-align:left;padding:8px 6px;border-bottom:1px solid var(--border-light);font-weight:500}
+.mat-table td{font-size:15px;color:var(--text);padding:12px 6px;border-bottom:1px solid var(--border-light);vertical-align:middle}
+.mat-table tr:last-child td{border-bottom:none}
+
+/* 时间轴 */
+.timeline{position:relative;padding-left:2px}
+.tl-item{display:flex;gap:14px;padding-bottom:18px;position:relative}
+.tl-item:last-child{padding-bottom:0}
+.tl-item:not(:last-child)::before{content:"";position:absolute;left:15px;top:38px;bottom:0;width:2px;background:var(--border)}
+.tl-node{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;z-index:1;border:2px solid;background:#fff}
+.tl-node.done{background:var(--primary);border-color:var(--primary);color:#fff}
+.tl-node.current{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 4px var(--accent-bg)}
+.tl-node.todo{background:#fff;border-color:var(--border);color:var(--text-light)}
+.tl-body{flex:1;padding-top:3px}
+.tl-title{font-size:16px;font-weight:600;color:var(--text);margin-bottom:4px}
+.tl-desc{font-size:14px;color:var(--text-sub);line-height:1.6}
+.tl-step-tag{display:inline-block;font-size:11px;color:var(--accent-dark);background:var(--accent-bg);padding:2px 7px;border-radius:5px;margin-bottom:5px;font-weight:500}
+
+/* 提醒卡 */
+.warn-card{background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:var(--radius);padding:14px;margin-bottom:12px;display:flex;gap:11px}
+.warn-card .wc-ic{color:var(--warn);flex-shrink:0;margin-top:1px}
+.warn-card .wc-text{font-size:14px;color:#8A5A12;line-height:1.7}
+
+.notice-card{background:#FEFCE8;border:1.5px dashed #EAB308;border-radius:var(--radius);padding:15px;margin-bottom:12px;text-align:center}
+.notice-card .nc-t{font-size:14px;font-weight:600;color:#854D0E;margin-bottom:5px;display:flex;align-items:center;justify-content:center;gap:5px}
+.notice-card .nc-s{font-size:13px;color:#854D0E;opacity:.9;line-height:1.6}
+
+/* 咨询渠道 */
+.channel-item{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border-light)}
+.channel-item:last-child{border-bottom:none}
+.channel-item .ch-ic{width:38px;height:38px;border-radius:9px;background:var(--primary-bg);display:flex;align-items:center;justify-content:center;color:var(--primary);flex-shrink:0}
+.channel-item .ch-main{flex:1}
+.channel-item .ch-t{font-size:15px;color:var(--text);font-weight:500}
+.channel-item .ch-s{font-size:12px;color:var(--text-sub);margin-top:2px}
+
+/* 结果页结论卡 */
+.result-conclusion{background:linear-gradient(135deg,var(--primary),#3A6FC4);color:#fff;border-radius:var(--radius);padding:18px;margin-bottom:12px}
+.result-conclusion .rc-tag{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.2);font-size:12px;padding:4px 10px;border-radius:6px;margin-bottom:10px}
+.result-conclusion .rc-text{font-size:17px;font-weight:600;line-height:1.6}
+
+/* 底部常驻操作栏 */
+.actionbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;border-top:1px solid var(--border-light);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:none;z-index:40;box-shadow:0 -2px 10px rgba(0,0,0,.04)}
+.actionbar.show{display:flex;gap:8px;align-items:center}
+.actionbar .ab-info{flex:1;font-size:13px;color:var(--text-sub);line-height:1.4}
+.actionbar .ab-info b{color:var(--text);font-size:14px}
+.actionbar .btn{flex-shrink:0}
+
+/* ===== 历史记录 ===== */
+.search-bar{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:11px 13px;margin-bottom:12px;box-shadow:var(--shadow-card);color:var(--text-light)}
+.search-bar input{flex:1;border:none;outline:none;font-size:15px;background:transparent;font-family:inherit;color:var(--text)}
+.search-bar input::placeholder{color:var(--text-light)}
+.hist-item{background:#fff;border-radius:12px;padding:15px;margin-bottom:10px;box-shadow:var(--shadow-card);cursor:pointer;position:relative}
+.hist-item:active{opacity:.7}
+.hist-item .hi-cat{font-size:12px;color:var(--primary);font-weight:600;margin-bottom:5px;display:flex;align-items:center;gap:4px}
+.hist-item .hi-t{font-size:16px;font-weight:500;color:var(--text);padding-right:28px;line-height:1.5}
+.hist-item .hi-c{font-size:13px;color:var(--text-sub);margin-top:7px;line-height:1.6}
+.hist-item .hi-time{font-size:12px;color:var(--text-light);margin-top:9px}
+.hist-item .hi-del{position:absolute;top:13px;right:13px;color:var(--text-light);cursor:pointer;padding:5px;display:flex}
+
+/* ===== 我的页 ===== */
+.profile-hero{background:linear-gradient(135deg,var(--primary),#3A6FC4);padding:26px 16px;color:#fff;text-align:center}
+.profile-hero .ph-av{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;color:#fff}
+.profile-hero .ph-name{font-size:18px;font-weight:600}
+.profile-hero .ph-sub{font-size:13px;opacity:.92;margin-top:3px}
+.menu-group{margin:14px;background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-card)}
+.menu-item{display:flex;align-items:center;gap:12px;padding:15px 16px;border-bottom:1px solid var(--border-light);cursor:pointer}
+.menu-item:last-child{border-bottom:none}
+.menu-item:active{background:#FAFBFC}
+.menu-item .mi-ic{width:34px;height:34px;border-radius:9px;background:var(--primary-bg);display:flex;align-items:center;justify-content:center;color:var(--primary);flex-shrink:0}
+.menu-item .mi-t{flex:1;font-size:16px;color:var(--text)}
+.menu-item .mi-arrow{color:var(--text-light)}
+.disclaimer{margin:14px;padding:15px;background:#fff;border-radius:var(--radius);font-size:13px;color:var(--text-sub);line-height:1.75;box-shadow:var(--shadow-card)}
+.disclaimer b{color:#854D0E}
+
+/* ===== 底部 tabbar ===== */
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;border-top:1px solid var(--border-light);display:none;justify-content:space-around;padding:7px 0 calc(7px + env(safe-area-inset-bottom));z-index:50}
+.tabbar.show{display:flex}
+.tabbar .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;cursor:pointer;color:var(--text-light)}
+.tabbar .tab.active{color:var(--primary)}
+.tabbar .tab .t-t{font-size:12px}
+
+/* toast */
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.78);color:#fff;padding:11px 20px;border-radius:8px;font-size:14px;z-index:999;display:none;max-width:80%;text-align:center}
+.toast.show{display:block}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SVG 图标集（线性，统一风格） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-medical" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/></symbol>
+  <symbol id="i-elderly" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M10 22v-8l-2-3 1-4h6l1 4-2 3v8"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><circle cx="17" cy="15" r="1.5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><line x1="9" y1="8" x2="9.01" y2="8"/><line x1="15" y1="8" x2="15.01" y2="8"/><line x1="9" y1="12" x2="9.01" y2="12"/><line x1="15" y1="12" x2="15.01" y2="12"/><line x1="9" y1="16" x2="15" y2="16"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="16.5" x2="12.01" y2="16.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
+  <symbol id="i-foot" viewBox="0 0 24 24"><path d="M5 14l2-7h10l2 7"/><path d="M3 14h18v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 19h.01M16 19h.01"/></symbol>
+</svg>
+
+<!-- ============ 页面1：首页 ============ -->
+<div class="page active" id="page-home">
+  <div class="home-hero">
+    <div class="brand">
+      <div class="logo"><svg class="ic ic-lg"><use href="#i-target"/></svg></div>
+      <div>
+        <div class="brand-name">民生百事通</div>
+        <div class="brand-slogan">帮你看懂政策，理清办事步骤</div>
+      </div>
+    </div>
+    <div class="value-line">不会办、看不懂、怕漏材料，就来问一问</div>
+    <div class="value-sub">适合自己咨询，也适合帮父母家人代办</div>
+    <div class="who-chips">
+      <div class="chip active" onclick="setWho(this,'self')"><svg class="ic ic-sm"><use href="#i-user"/></svg> 本人咨询</div>
+      <div class="chip" onclick="setWho(this,'family')">👨‍👩‍👧 代家人办</div>
+    </div>
+  </div>
+
+  <div class="home-ask">
+    <div class="ask-card">
+      <input class="ask-input" id="homeAskInput" placeholder="请输入你的问题，如：异地医保备案怎么办？" onkeydown="if(event.key==='Enter')goChat(this.value)">
+      <div class="ask-tip">按回车发送，或直接点击下方按钮</div>
+      <button class="btn btn-accent btn-block" onclick="goChat(document.getElementById('homeAskInput').value)"><svg class="ic ic-sm"><use href="#i-message"/></svg> 立即咨询</button>
+    </div>
+  </div>
+
+  <div class="content has-tabbar">
+    <!-- 上传快捷入口 -->
+    <div class="card upload-entry-card">
+      <div class="ue-text">
+        <div class="t">收到社区通知、政策截图或材料要求？</div>
+        <div class="s">上传后帮你看重点、理清下一步</div>
+      </div>
+      <div class="ue-btns">
+        <button class="btn btn-ghost btn-sm" onclick="go('upload')"><svg class="ic ic-sm"><use href="#i-image"/></svg> 上传图片</button>
+        <button class="btn btn-outline btn-sm" onclick="go('upload')"><svg class="ic ic-sm"><use href="#i-file"/></svg> 上传文档</button>
+      </div>
+    </div>
+
+    <!-- 高频事项 -->
+    <div class="section-title">高频事项 <span class="more" onclick="go('category')">全部 <svg class="ic ic-sm"><use href="#i-right"/></svg></span></div>
+    <div class="cat-grid">
+      <div class="cat-item" onclick="goTpl('医保服务')">
+        <div class="ci-ic" style="background:var(--primary-bg);color:var(--primary)"><svg class="ic"><use href="#i-medical"/></svg></div>
+        <div><div class="ci-t">医保办事</div><div class="ci-s">报销 / 备案 / 参保</div></div>
+      </div>
+      <div class="cat-item" onclick="goTpl('社保服务')">
+        <div class="ci-ic" style="background:var(--success-bg);color:var(--success)"><svg class="ic"><use href="#i-shield"/></svg></div>
+        <div><div class="ci-t">社保办事</div><div class="ci-s">缴费 / 转移 / 查询</div></div>
+      </div>
+      <div class="cat-item" onclick="goTpl('老年服务')">
+        <div class="ci-ic" style="background:var(--accent-bg);color:var(--accent-dark)"><svg class="ic"><use href="#i-elderly"/></svg></div>
+        <div><div class="ci-t">老年服务</div><div class="ci-s">登记 / 优待 / 服务</div></div>
+      </div>
+      <div class="cat-item" onclick="goTpl('补贴申请')">
+        <div class="ci-ic" style="background:var(--warn-bg);color:var(--warn)"><svg class="ic"><use href="#i-wallet"/></svg></div>
+        <div><div class="ci-t">补贴申请</div><div class="ci-s">高龄 / 困难 / 专项</div></div>
+      </div>
+    </div>
+
+    <!-- 常见帮助 -->
+    <div class="section-title">常见帮助</div>
+    <div class="card" style="padding:4px 16px">
+      <div class="list-item" onclick="go('profile')">
+        <div class="li-ic" style="background:var(--primary-bg);color:var(--primary)"><svg class="ic ic-sm"><use href="#i-help"/></svg></div>
+        <div class="li-main"><div class="li-t">怎么用这个小程序办事？</div><div class="li-s">30 秒看懂使用方法</div></div>
+        <svg class="ic ic-sm li-arrow"><use href="#i-right"/></svg>
+      </div>
+      <div class="list-item" onclick="go('profile')">
+        <div class="li-ic" style="background:var(--warn-bg);color:var(--warn)"><svg class="ic ic-sm"><use href="#i-alert"/></svg></div>
+        <div class="li-main"><div class="li-t">结果和官方说法不一致怎么办？</div><div class="li-s">了解结果使用边界</div></div>
+        <svg class="ic ic-sm li-arrow"><use href="#i-right"/></svg>
+      </div>
+    </div>
+
+    <!-- 热门问题 -->
+    <div class="section-title">热门问题</div>
+    <div class="card" style="padding:4px 16px">
+      <div class="list-item" onclick="goChat('异地医保备案怎么办')">
+        <div class="li-ic" style="background:var(--accent-bg);color:var(--accent-dark);font-size:13px;font-weight:600">热</div>
+        <div class="li-main"><div class="li-t">异地医保备案怎么办</div></div>
+        <svg class="ic ic-sm li-arrow"><use href="#i-right"/></svg>
+      </div>
+      <div class="list-item" onclick="goChat('灵活就业社保怎么交')">
+        <div class="li-ic" style="background:var(--accent-bg);color:var(--accent-dark);font-size:13px;font-weight:600">热</div>
+        <div class="li-main"><div class="li-t">灵活就业社保怎么交</div></div>
+        <svg class="ic ic-sm li-arrow"><use href="#i-right"/></svg>
+      </div>
+      <div class="list-item" onclick="goChat('高龄补贴如何申请')">
+        <div class="li-ic" style="background:var(--primary-bg);color:var(--primary);font-size:13px;font-weight:600">3</div>
+        <div class="li-main"><div class="li-t">高龄补贴如何申请</div></div>
+        <svg class="ic ic-sm li-arrow"><use href="#i-right"/></svg>
+      </div>
+      <div class="list-item" onclick="goChat('老人补贴要准备什么材料')">
+        <div class="li-ic" style="background:var(--primary-bg);color:var(--primary);font-size:13px;font-weight:600">4</div>
+        <div class="li-main"><div class="li-t">老人补贴要准备什么材料</div></div>
+        <svg class="ic ic-sm li-arrow"><use href="#i-right"/></svg>
+      </div>
+    </div>
+
+    <!-- 最近查看 -->
+    <div class="section-title">最近查看 <span class="more" onclick="go('history')">全部 <svg class="ic ic-sm"><use href="#i-right"/></svg></span></div>
+    <div class="card" style="padding:4px 16px">
+      <div class="list-item" onclick="go('result')">
+        <div class="li-ic" style="background:var(--primary-bg);color:var(--primary)"><svg class="ic ic-sm"><use href="#i-medical"/></svg></div>
+        <div class="li-main"><div class="li-t">异地医保备案怎么办</div><div class="li-s">今天 14:05 · 医保服务</div></div>
+        <svg class="ic ic-sm li-arrow"><use href="#i-right"/></svg>
+      </div>
+      <div class="list-item" onclick="go('result')">
+        <div class="li-ic" style="background:var(--warn-bg);color:var(--warn)"><svg class="ic ic-sm"><use href="#i-wallet"/></svg></div>
+        <div class="li-main"><div class="li-t">高龄补贴如何申请</div><div class="li-s">昨天 10:30 · 补贴申请</div></div>
+        <svg class="ic ic-sm li-arrow"><use href="#i-right"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 页面2：AI 问答页 ============ -->
+<div class="page" id="page-chat">
+  <div class="navbar">
+    <div class="nav-back" onclick="go('home')"><svg class="ic"><use href="#i-back"/></svg></div>
+    <div class="nav-title">AI 办事咨询</div>
+    <div class="nav-action" onclick="go('history')"><svg class="ic"><use href="#i-clock"/></svg></div>
+  </div>
+
+  <div class="chat-who">
+    <div class="chip active" onclick="setWho(this,'self')"><svg class="ic ic-sm"><use href="#i-user"/></svg> 本人咨询</div>
+    <div class="chip outline" onclick="setWho(this,'family')">👨‍👩‍👧 代家人办</div>
+  </div>
+
+  <div class="suggest-chips">
+    <div class="chip" onclick="fillChat('异地医保备案怎么办')">异地医保备案怎么办</div>
+    <div class="chip accent" onclick="fillChat('高龄补贴怎么申请')">高龄补贴怎么申请</div>
+    <div class="chip warn" onclick="fillChat('我父亲能不能申请老人补贴')">我父亲能不能申请老人补贴</div>
+    <div class="chip" onclick="fillChat('灵活就业社保缴费标准')">灵活就业社保缴费标准</div>
+  </div>
+
+  <div class="chat-bubbles">
+    <div class="bubble user">
+      <div class="b-role"><svg class="ic ic-sm"><use href="#i-user"/></svg> 我 · 本人咨询</div>
+      <div class="b-box" id="chatUserQ">异地医保备案怎么办？我长期在外地居住，回老家参保地看病太远。</div>
+    </div>
+    <div class="bubble ai">
+      <div class="b-role">民生百事通</div>
+      <div class="b-box">你好，我先帮你理一下。异地医保备案，就是让你在参保地办个登记，备案通过后就能在就医地医院直接结算，不用再来回跑报销。下面是关键要点 👇</div>
+    </div>
+  </div>
+
+  <div class="chat-preview">
+    <div class="card" style="margin-bottom:0">
+      <div class="pv-head">
+        <span class="pv-tag">结构化结果</span>
+        <span class="pv-title">异地医保备案 · 办事摘要</span>
+      </div>
+      <div class="card-sub" style="margin-bottom:4px">长期居住外地，可在参保地备案后就医地直接结算</div>
+      <div class="pv-grid">
+        <div class="pv-cell"><div class="pl">是否可能适用</div><div class="pv" style="color:var(--success)"><svg class="ic ic-sm"><use href="#i-check"/></svg> 适用</div></div>
+        <div class="pv-cell"><div class="pl">需准备材料</div><div class="pv">4<small> 项</small></div></div>
+        <div class="pv-cell"><div class="pl">办理步骤</div><div class="pv">4<small> 步</small></div></div>
+        <div class="pv-cell"><div class="pl">预计周期</div><div class="pv">5-7<small> 工作日</small></div></div>
+      </div>
+      <button class="btn btn-accent btn-block" style="margin-top:13px" onclick="go('result')"><svg class="ic ic-sm"><use href="#i-list"/></svg> 查看完整办事卡片</button>
+    </div>
+  </div>
+
+  <div style="height:14px"></div>
+
+  <div class="chat-input-bar">
+    <textarea id="chatInput" placeholder="请直接描述你的问题，也可以说明是帮家人咨询" rows="1"></textarea>
+    <button class="send-btn" onclick="sendChat()"><svg class="ic ic-sm"><use href="#i-send"/></svg></button>
+  </div>
+</div>
+
+<!-- ============ 页面3：上传解读页 ============ -->
+<div class="page" id="page-upload">
+  <div class="navbar">
+    <div class="nav-back" onclick="go('home')"><svg class="ic"><use href="#i-back"/></svg></div>
+    <div class="nav-title">上传解读</div>
+    <div class="nav-action"></div>
+  </div>
+  <div class="content has-actionbar">
+    <div class="card" style="background:var(--primary-bg);box-shadow:none;display:flex;gap:10px;align-items:flex-start">
+      <svg class="ic" style="color:var(--primary);flex-shrink:0;margin-top:1px"><use href="#i-info"/></svg>
+      <div class="card-sub" style="color:var(--primary)">上传政策截图、社区通知或材料要求，帮你看重点、理清下一步</div>
+    </div>
+
+    <div class="upload-zone">
+      <div class="uz-ic"><svg class="ic ic-lg"><use href="#i-upload"/></svg></div>
+      <div class="uz-t">点击或拖拽文件到此处</div>
+      <div class="uz-s">支持 jpg / png / pdf / doc，单文件不超过 10MB</div>
+    </div>
+
+    <div class="upload-btns">
+      <div class="ub" onclick="toast('已选择图片（模拟）')"><div class="ub-ic"><svg class="ic"><use href="#i-image"/></svg></div><div class="ub-t">选择图片</div></div>
+      <div class="ub" onclick="toast('已选择文档（模拟）')"><div class="ub-ic"><svg class="ic"><use href="#i-file"/></svg></div><div class="ub-t">选择文档</div></div>
+      <div class="ub" onclick="toast('已调用相机（模拟）')"><div class="ub-ic"><svg class="ic"><use href="#i-camera"/></svg></div><div class="ub-t">拍照上传</div></div>
+    </div>
+
+    <div class="section-title" style="margin-left:0">已选文件（1）</div>
+    <div class="file-item">
+      <div class="fi-thumb"><svg class="ic"><use href="#i-image"/></svg></div>
+      <div class="fi-main">
+        <div class="fi-name">社区通知_高龄补贴申请.jpg</div>
+        <div class="fi-meta">图片 · 1.2MB · 已就绪</div>
+      </div>
+      <div class="fi-del" onclick="this.parentElement.remove();toast('已删除')"><svg class="ic ic-sm"><use href="#i-trash"/></svg></div>
+    </div>
+
+    <div class="section-title" style="margin-left:0">补充说明（可选）</div>
+    <textarea class="input" rows="3" placeholder="可补充说明：这是帮谁咨询，最想知道什么"></textarea>
+    <div style="height:8px"></div>
+  </div>
+  <div class="actionbar show" id="ab-upload">
+    <div class="ab-info">已选 <b>1 个文件</b>，可开始解读</div>
+    <button class="btn btn-accent" onclick="go('result')"><svg class="ic ic-sm"><use href="#i-bulb"/></svg> 开始解读</button>
+  </div>
+</div>
+
+<!-- ============ 页面4：高频事项导航页 ============ -->
+<div class="page" id="page-category">
+  <div class="navbar">
+    <div class="nav-back" onclick="go('home')"><svg class="ic"><use href="#i-back"/></svg></div>
+    <div class="nav-title">高频事项</div>
+    <div class="nav-action"></div>
+  </div>
+  <div class="cat-banner">
+    <div class="cb-t">不知道怎么描述问题？</div>
+    <div class="cb-s">从下面分类找到你的事项，直接看标准办事卡片</div>
+  </div>
+  <div class="content has-tabbar">
+    <div class="cat-cat-grid">
+      <div class="ccg" onclick="goTpl('医保服务')"><div class="ic" style="background:var(--primary-bg);color:var(--primary)"><svg class="ic ic-lg"><use href="#i-medical"/></svg></div><div class="t">医保服务</div><div class="s">报销·备案·参保</div></div>
+      <div class="ccg" onclick="goTpl('社保服务')"><div class="ic" style="background:var(--success-bg);color:var(--success)"><svg class="ic ic-lg"><use href="#i-shield"/></svg></div><div class="t">社保服务</div><div class="s">缴费·转移·查询</div></div>
+      <div class="ccg" onclick="goTpl('老年服务')"><div class="ic" style="background:var(--accent-bg);color:var(--accent-dark)"><svg class="ic ic-lg"><use href="#i-elderly"/></svg></div><div class="t">老年服务</div><div class="s">登记·优待·服务</div></div>
+      <div class="ccg" onclick="goTpl('补贴申请')"><div class="ic" style="background:var(--warn-bg);color:var(--warn)"><svg class="ic ic-lg"><use href="#i-wallet"/></svg></div><div class="t">补贴申请</div><div class="s">高龄·困难·专项</div></div>
+    </div>
+
+    <div class="section-title" style="margin-left:0">热门事项</div>
+    <div class="card" style="padding:4px 16px">
+      <div class="list-item" onclick="goTpl('医保服务')">
+        <div class="li-ic" style="background:var(--primary-bg);color:var(--primary)"><svg class="ic ic-sm"><use href="#i-medical"/></svg></div>
+        <div class="li-main"><div class="li-t">异地医保备案</div><div class="li-s">长期居住外地 · 就医地直接结算</div></div>
+        <svg class="ic ic-sm li-arrow"><use href="#i-right"/></svg>
+      </div>
+      <div class="list-item" onclick="goTpl('医保服务')">
+        <div class="li-ic" style="background:var(--primary-bg);color:var(--primary)"><svg class="ic ic-sm"><use href="#i-medical"/></svg></div>
+        <div class="li-main"><div class="li-t">门诊报销咨询</div><div class="li-s">起付线·报销比例·封顶线</div></div>
+        <svg class="ic ic-sm li-arrow"><use href="#i-right"/></svg>
+      </div>
+      <div class="list-item" onclick="goTpl('社保服务')">
+        <div class="li-ic" style="background:var(--success-bg);color:var(--success)"><svg class="ic ic-sm"><use href="#i-shield"/></svg></div>
+        <div class="li-main"><div class="li-t">灵活就业参保</div><div class="li-s">个人缴费·险种·办理渠道</div></div>
+        <svg class="ic ic-sm li-arrow"><use href="#i-right"/></svg>
+      </div>
+      <div class="list-item" onclick="goTpl('补贴申请')">
+        <div class="li-ic" style="background:var(--warn-bg);color:var(--warn)"><svg class="ic ic-sm"><use href="#i-wallet"/></svg></div>
+        <div class="li-main"><div class="li-t">高龄补贴申请</div><div class="li-s">年满 80 周岁·社区申请</div></div>
+        <svg class="ic ic-sm li-arrow"><use href="#i-right"/></svg>
+      </div>
+      <div class="list-item" onclick="goTpl('老年服务')">
+        <div class="li-ic" style="background:var(--accent-bg);color:var(--accent-dark)"><svg class="ic ic-sm"><use href="#i-elderly"/></svg></div>
+        <div class="li-main"><div class="li-t">老年人服务登记</div><div class="li-s">优待证·居家服务·助餐</div></div>
+        <svg class="ic ic-sm li-arrow"><use href="#i-right"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 页面5：事项模板详情页 ============ -->
+<div class="page" id="page-tpl">
+  <div class="navbar">
+    <div class="nav-back" onclick="go('category')"><svg class="ic"><use href="#i-back"/></svg></div>
+    <div class="nav-title">事项详情</div>
+    <div class="nav-action"></div>
+  </div>
+  <div class="tpl-head">
+    <div class="th-cat"><svg class="ic ic-sm"><use href="#i-wallet"/></svg> <span id="tplCat">补贴申请</span></div>
+    <div class="th-title" id="tplTitle">高龄补贴申请</div>
+    <div class="th-desc">高龄津贴是面向高龄老人的生活补贴，由户籍所在地发放。一般要求年满 80 周岁，部分地区放宽至 70 周岁，按月发放到银行账户。</div>
+  </div>
+  <div class="content has-actionbar">
+    <!-- 适用说明 -->
+    <div class="card">
+      <div class="card-title"><span class="ct-ic" style="background:var(--success-bg);color:var(--success)"><svg class="ic ic-sm"><use href="#i-user"/></svg></span>一般适合哪些人</div>
+      <div class="fit-row"><div class="fr-ic yes"><svg class="ic ic-sm"><use href="#i-check"/></svg></div><div class="fr-text">年满 80 周岁（部分地区 70 周岁）的本地户籍老人</div></div>
+      <div class="fit-row"><div class="fr-ic yes"><svg class="ic ic-sm"><use href="#i-check"/></svg></div><div class="fr-text">户籍在发放地，且长期居住当地</div></div>
+      <div class="fit-row"><div class="fr-ic ques"><svg class="ic ic-sm"><use href="#i-help"/></svg></div><div class="fr-text">外地户籍老人需先确认当地是否接受外地户籍申请（多数地区不接受）</div></div>
+    </div>
+
+    <div class="section-title" style="margin-left:0">常见问题</div>
+    <div class="tpl-quick">
+      <div class="chip" onclick="goChat('我父亲82岁能申请高龄补贴吗')">我父亲 82 岁能申请吗</div>
+      <div class="chip accent" onclick="goChat('高龄补贴每月能领多少钱')">每月能领多少钱</div>
+      <div class="chip warn" onclick="goChat('高龄补贴需要哪些材料')">需要哪些材料</div>
+      <div class="chip" onclick="goChat('外地户口能申请高龄补贴吗')">外地户口能申请吗</div>
+    </div>
+
+    <!-- 标准办事卡片预览 -->
+    <div class="card">
+      <div class="card-title"><span class="ct-ic" style="background:var(--primary-bg);color:var(--primary)"><svg class="ic ic-sm"><use href="#i-list"/></svg></span>标准办事卡片预览</div>
+      <div class="card-sub" style="margin-bottom:14px"><b style="color:var(--text)">需准备材料：</b>身份证、户口本、银行卡、近期免冠照片、申请表</div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-node current"><svg class="ic ic-sm"><use href="#i-check"/></svg></div>
+          <div class="tl-body"><span class="tl-step-tag">从这里开始</span><div class="tl-title">确认年龄户籍条件</div><div class="tl-desc">核对是否年满 80 周岁、户籍是否符合</div></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-node todo">2</div>
+          <div class="tl-body"><div class="tl-title">准备材料</div><div class="tl-desc">按清单准备身份、户籍、银行账户证明</div></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-node todo">3</div>
+          <div class="tl-body"><div class="tl-title">社区居委会提交申请</div><div class="tl-desc">本人或家属代办均可</div></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-node todo">4</div>
+          <div class="tl-body"><div class="tl-title">街道审核公示后发放</div><div class="tl-desc">按月打入预留银行账户</div></div>
+        </div>
+      </div>
+    </div>
+    <div style="height:8px"></div>
+  </div>
+  <div class="actionbar show" id="ab-tpl">
+    <button class="btn btn-outline" onclick="goChat('我父亲82岁能申请高龄补贴吗')"><svg class="ic ic-sm"><use href="#i-message"/></svg> 继续提问</button>
+    <button class="btn btn-accent" style="flex:1" onclick="go('result')"><svg class="ic ic-sm"><use href="#i-list"/></svg> 查看完整办事卡片</button>
+  </div>
+</div>
+
+<!-- ============ 页面6：办事结果详情页（核心） ============ -->
+<div class="page" id="page-result">
+  <div class="navbar">
+    <div class="nav-back" onclick="go('home')"><svg class="ic"><use href="#i-back"/></svg></div>
+    <div class="nav-title">办事结果</div>
+    <div class="nav-action" onclick="toast('已生成可转发卡片（模拟）')"><svg class="ic"><use href="#i-share"/></svg></div>
+  </div>
+  <div class="content has-actionbar">
+    <!-- 代办标识 -->
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <span class="chip active" style="font-size:13px"><svg class="ic ic-sm"><use href="#i-user"/></svg> 本人咨询</span>
+      <span class="chip outline" style="font-size:13px"><svg class="ic ic-sm"><use href="#i-medical"/></svg> 医保服务</span>
+    </div>
+
+    <!-- ① 一句话结论 -->
+    <div class="result-conclusion">
+      <span class="rc-tag"><svg class="ic ic-sm"><use href="#i-bulb"/></svg> 一句话结论</span>
+      <div class="rc-text">你咨询的是<b>异地医保备案</b>，长期居住外地可在参保地办理备案，备案通过后就能在就医地医院直接结算，不用再回老家报销。</div>
+    </div>
+
+    <!-- ② 适用判断 -->
+    <div class="card">
+      <div class="card-title"><span class="ct-ic" style="background:var(--success-bg);color:var(--success)"><svg class="ic ic-sm"><use href="#i-check"/></svg></span>你是否适用</div>
+      <div class="fit-row"><div class="fr-ic yes"><svg class="ic ic-sm"><use href="#i-check"/></svg></div><div class="fr-text"><b>可能适用</b>——你长期居住在非参保地</div></div>
+      <div class="fit-row"><div class="fr-ic yes"><svg class="ic ic-sm"><use href="#i-check"/></svg></div><div class="fr-text">需办理"异地长期居住人员备案"</div></div>
+      <div class="fit-row"><div class="fr-ic ques"><svg class="ic ic-sm"><use href="#i-help"/></svg></div><div class="fr-text">若是临时转外就医，应办"转诊异地就医备案"，材料略有不同</div></div>
+    </div>
+
+    <!-- ③ 材料清单 -->
+    <div class="card">
+      <div class="card-title"><span class="ct-ic" style="background:var(--primary-bg);color:var(--primary)"><svg class="ic ic-sm"><use href="#i-file"/></svg></span>需要准备的材料（4 项）</div>
+      <table class="mat-table">
+        <thead><tr><th>材料名称</th><th>是否必需</th><th>备注</th></tr></thead>
+        <tbody>
+          <tr><td>身份证原件</td><td><span class="tag must">必需</span></td><td><span style="font-size:13px;color:var(--text-sub)">本人办理</span></td></tr>
+          <tr><td>社保卡（医保卡）</td><td><span class="tag must">必需</span></td><td><span style="font-size:13px;color:var(--text-sub)">激活医保功能</span></td></tr>
+          <tr><td>居住证明</td><td><span class="tag must">必需</span></td><td><span style="font-size:13px;color:var(--text-sub)">居住证/房产证/租房合同</span></td></tr>
+          <tr><td>异地就医备案表</td><td><span class="tag may">视情况</span></td><td><span style="font-size:13px;color:var(--text-sub)">线上备案可免纸质</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ④ 办理步骤（纵向时间轴） -->
+    <div class="card">
+      <div class="card-title"><span class="ct-ic" style="background:var(--accent-bg);color:var(--accent-dark)"><svg class="ic ic-sm"><use href="#i-foot"/></svg></span>办理步骤（4 步）</div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-node current"><svg class="ic ic-sm"><use href="#i-check"/></svg></div>
+          <div class="tl-body"><span class="tl-step-tag">建议先做</span><div class="tl-title">确认参保地备案政策</div><div class="tl-desc">拨打 12393 或查当地医保局，确认备案类型与所需材料</div></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-node todo">2</div>
+          <div class="tl-body"><div class="tl-title">准备材料</div><div class="tl-desc">按上表备齐身份证、社保卡、居住证明</div></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-node todo">3</div>
+          <div class="tl-body"><div class="tl-title">线上 APP 备案 或 线下窗口办理</div><div class="tl-desc">推荐：国家医保服务平台 APP / 微信"国家医保局"公众号，5-7 个工作日审核</div></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-node todo">4</div>
+          <div class="tl-body"><div class="tl-title">备案通过后就医结算</div><div class="tl-desc">在就医地定点医院持社保卡直接结算，无需垫付报销</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ⑤ 注意事项 -->
+    <div class="card">
+      <div class="card-title"><span class="ct-ic" style="background:var(--warn-bg);color:var(--warn)"><svg class="ic ic-sm"><use href="#i-alert"/></svg></span>注意事项</div>
+      <div class="fit-row"><div class="fr-ic ques"><svg class="ic ic-sm"><use href="#i-alert"/></svg></div><div class="fr-text">备案类型分"长期居住备案"和"临时就医备案"，材料不同</div></div>
+      <div class="fit-row"><div class="fr-ic ques"><svg class="ic ic-sm"><use href="#i-alert"/></svg></div><div class="fr-text">部分地区已开通跨省直接结算，部分需先垫付再报销</div></div>
+      <div class="fit-row"><div class="fr-ic ques"><svg class="ic ic-sm"><use href="#i-alert"/></svg></div><div class="fr-text">备案长期有效，但变更就医地需重新备案</div></div>
+    </div>
+
+    <!-- ⑥ 咨询渠道 -->
+    <div class="card">
+      <div class="card-title"><span class="ct-ic" style="background:var(--primary-bg);color:var(--primary)"><svg class="ic ic-sm"><use href="#i-phone"/></svg></span>建议咨询或办理渠道</div>
+      <div class="channel-item"><div class="ch-ic"><svg class="ic ic-sm"><use href="#i-phone"/></svg></div><div class="ch-main"><div class="ch-t">12393 医保服务热线</div><div class="ch-s">全国统一 · 政策咨询</div></div></div>
+      <div class="channel-item"><div class="ch-ic"><svg class="ic ic-sm"><use href="#i-globe"/></svg></div><div class="ch-main"><div class="ch-t">国家医保服务平台 APP</div><div class="ch-s">线上备案 · 查询进度</div></div></div>
+      <div class="channel-item"><div class="ch-ic"><svg class="ic ic-sm"><use href="#i-building"/></svg></div><div class="ch-main"><div class="ch-t">参保地医保经办窗口</div><div class="ch-s">线下办理 · 现场咨询</div></div></div>
+    </div>
+
+    <!-- ⑦ 官方口径提醒 -->
+    <div class="notice-card">
+      <div class="nc-t"><svg class="ic ic-sm"><use href="#i-info"/></svg> 结果使用提示</div>
+      <div class="nc-s">本结果用于辅助理解和准备，正式办理请以当地官方要求为准。各地政策可能存在差异。</div>
+    </div>
+    <div style="height:8px"></div>
+  </div>
+
+  <div class="actionbar show" id="ab-result">
+    <button class="btn btn-ghost btn-sm" onclick="toast('已复制到剪贴板（模拟）')"><svg class="ic ic-sm"><use href="#i-copy"/></svg></button>
+    <button class="btn btn-outline btn-sm" onclick="toast('已生成转发卡片（模拟）')"><svg class="ic ic-sm"><use href="#i-share"/></svg></button>
+    <button class="btn btn-outline btn-sm" onclick="toast('已保存到我的收藏（模拟）')"><svg class="ic ic-sm"><use href="#i-bookmark"/></svg></button>
+    <button class="btn btn-accent" style="flex:1" onclick="go('chat')"><svg class="ic ic-sm"><use href="#i-refresh"/></svg> 再问一个问题</button>
+  </div>
+</div>
+
+<!-- ============ 页面7：历史记录页 ============ -->
+<div class="page" id="page-history">
+  <div class="navbar">
+    <div class="nav-back" onclick="go('home')"><svg class="ic"><use href="#i-back"/></svg></div>
+    <div class="nav-title">历史记录</div>
+    <div class="nav-action"></div>
+  </div>
+  <div class="content has-tabbar">
+    <div class="search-bar">
+      <svg class="ic ic-sm"><use href="#i-search"/></svg>
+      <input placeholder="搜索问题或事项">
+    </div>
+
+    <div class="hist-item" onclick="go('result')">
+      <div class="hi-cat"><svg class="ic ic-sm"><use href="#i-medical"/></svg> 医保服务</div>
+      <div class="hi-t">异地医保备案怎么办</div>
+      <div class="hi-c">长期居住外地可在参保地办理备案，备案通过后就医地直接结算</div>
+      <div class="hi-time">今天 14:05</div>
+      <div class="hi-del" onclick="event.stopPropagation();this.parentElement.remove();toast('已删除')"><svg class="ic ic-sm"><use href="#i-trash"/></svg></div>
+    </div>
+
+    <div class="hist-item" onclick="go('result')">
+      <div class="hi-cat" style="color:var(--warn)"><svg class="ic ic-sm"><use href="#i-wallet"/></svg> 补贴申请</div>
+      <div class="hi-t">高龄补贴如何申请</div>
+      <div class="hi-c">年满 80 周岁、本地户籍，准备身份证户口本到社区居委会申请</div>
+      <div class="hi-time">昨天 10:30</div>
+      <div class="hi-del" onclick="event.stopPropagation();this.parentElement.remove();toast('已删除')"><svg class="ic ic-sm"><use href="#i-trash"/></svg></div>
+    </div>
+
+    <div class="hist-item" onclick="go('result')">
+      <div class="hi-cat" style="color:var(--success)"><svg class="ic ic-sm"><use href="#i-shield"/></svg> 社保服务</div>
+      <div class="hi-t">灵活就业社保怎么交</div>
+      <div class="hi-c">以个人身份在户籍地社保经办机构或线上渠道按月缴费</div>
+      <div class="hi-time">3 天前</div>
+      <div class="hi-del" onclick="event.stopPropagation();this.parentElement.remove();toast('已删除')"><svg class="ic ic-sm"><use href="#i-trash"/></svg></div>
+    </div>
+
+    <div class="hist-item" onclick="go('result')">
+      <div class="hi-cat" style="color:var(--accent-dark)"><svg class="ic ic-sm"><use href="#i-elderly"/></svg> 老年服务</div>
+      <div class="hi-t">老年人优待证怎么办</div>
+      <div class="hi-c">年满 60 周岁可到社区或街道民政窗口办理，部分地区支持线上申请</div>
+      <div class="hi-time">上周</div>
+      <div class="hi-del" onclick="event.stopPropagation();this.parentElement.remove();toast('已删除')"><svg class="ic ic-sm"><use href="#i-trash"/></svg></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 页面8：我的/说明页 ============ -->
+<div class="page" id="page-profile">
+  <div class="profile-hero">
+    <div class="ph-av"><svg class="ic ic-lg"><use href="#i-target"/></svg></div>
+    <div class="ph-name">民生百事通</div>
+    <div class="ph-sub">帮你看懂政策，理清办事步骤</div>
+  </div>
+  <div class="content has-tabbar">
+    <div class="menu-group">
+      <div class="menu-item" onclick="toast('产品介绍（模拟）')"><div class="mi-ic"><svg class="ic ic-sm"><use href="#i-info"/></svg></div><div class="mi-t">产品介绍</div><svg class="ic ic-sm mi-arrow"><use href="#i-right"/></svg></div>
+      <div class="menu-item" onclick="toast('使用说明（模拟）')"><div class="mi-ic"><svg class="ic ic-sm"><use href="#i-bulb"/></svg></div><div class="mi-t">使用说明</div><svg class="ic ic-sm mi-arrow"><use href="#i-right"/></svg></div>
+      <div class="menu-item" onclick="toast('常见帮助（模拟）')"><div class="mi-ic"><svg class="ic ic-sm"><use href="#i-help"/></svg></div><div class="mi-t">常见帮助</div><svg class="ic ic-sm mi-arrow"><use href="#i-right"/></svg></div>
+    </div>
+
+    <div class="menu-group">
+      <div class="menu-item" onclick="toast('意见反馈（模拟）')"><div class="mi-ic" style="background:var(--accent-bg);color:var(--accent-dark)"><svg class="ic ic-sm"><use href="#i-edit"/></svg></div><div class="mi-t">意见反馈</div><svg class="ic ic-sm mi-arrow"><use href="#i-right"/></svg></div>
+      <div class="menu-item" onclick="toast('关于我们（模拟）')"><div class="mi-ic" style="background:var(--success-bg);color:var(--success)"><svg class="ic ic-sm"><use href="#i-user"/></svg></div><div class="mi-t">关于我们</div><svg class="ic ic-sm mi-arrow"><use href="#i-right"/></svg></div>
+    </div>
+
+    <div class="disclaimer">
+      <b>📌 免责声明</b><br>
+      本小程序提供的办事指引由 AI 辅助生成，用于帮助用户理解政策和准备材料，<b>不替代官方办理口径</b>。各地政策存在差异且可能调整，正式办理请以当地官方部门要求为准。涉及个人敏感信息（身份证号、银行卡等）请勿在对话中直接发送。
+    </div>
+  </div>
+</div>
+
+<!-- ============ 底部 tabbar ============ -->
+<nav class="tabbar" id="tabbar">
+  <div class="tab active" data-page="home" onclick="go('home')"><svg class="ic"><use href="#i-home"/></svg><div class="t-t">首页</div></div>
+  <div class="tab" data-page="category" onclick="go('category')"><svg class="ic"><use href="#i-grid"/></svg><div class="t-t">事项</div></div>
+  <div class="tab" data-page="history" onclick="go('history')"><svg class="ic"><use href="#i-clock"/></svg><div class="t-t">历史</div></div>
+  <div class="tab" data-page="profile" onclick="go('profile')"><svg class="ic"><use href="#i-user"/></svg><div class="t-t">我的</div></div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+</div>
+
+<script>
+const PAGES=['home','chat','upload','category','tpl','result','history','profile'];
+const TAB_PAGES=['home','category','history','profile'];
+// 有底部常驻操作栏的页面（无 tabbar）
+const ACTION_PAGES={'upload':'ab-upload','tpl':'ab-tpl','result':'ab-result'};
+
+function go(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el=document.getElementById('page-'+page);
+  if(el) el.classList.add('active');
+  // tabbar
+  const tabbar=document.getElementById('tabbar');
+  tabbar.classList.toggle('show',TAB_PAGES.includes(page));
+  document.querySelectorAll('.tabbar .tab').forEach(t=>t.classList.remove('active'));
+  const at=document.querySelector('.tabbar .tab[data-page="'+page+'"]');
+  if(at) at.classList.add('active');
+  // actionbar
+  document.querySelectorAll('.actionbar').forEach(a=>a.classList.remove('show'));
+  if(ACTION_PAGES[page]){
+    const ab=document.getElementById(ACTION_PAGES[page]);
+    if(ab) ab.classList.add('show');
+  }
+  window.scrollTo(0,0);
+  if(location.hash!=='#'+page) history.replaceState(null,'','#'+page);
+}
+
+function goChat(q){
+  if(q && q.trim()) document.getElementById('chatUserQ').textContent=q.trim();
+  go('chat');
+}
+function fillChat(q){ document.getElementById('chatInput').value=q; }
+function sendChat(){
+  const v=document.getElementById('chatInput').value.trim();
+  if(!v){toast('请先输入问题');return;}
+  document.getElementById('chatUserQ').textContent=v;
+  document.getElementById('chatInput').value='';
+  toast('已发送，AI 正在分析…');
+}
+
+function goTpl(cat){
+  const titleMap={'医保服务':'异地医保备案','社保服务':'灵活就业参保','老年服务':'老年人服务登记','补贴申请':'高龄补贴申请'};
+  document.getElementById('tplCat').textContent=cat;
+  document.getElementById('tplTitle').textContent=titleMap[cat]||'事项详情';
+  go('tpl');
+}
+
+function setWho(el,type){
+  const parent=el.parentElement;
+  parent.querySelectorAll('.chip').forEach(c=>{c.classList.remove('active');c.classList.add('outline');});
+  el.classList.add('active');el.classList.remove('outline');
+}
+
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+(function init(){
+  const h=location.hash.replace('#','');
+  go(PAGES.includes(h)?h:'home');
+})();
+window.addEventListener('hashchange',()=>{
+  const h=location.hash.replace('#','');
+  if(PAGES.includes(h)) go(h);
+});
+</script>
+</body>
+</html>
