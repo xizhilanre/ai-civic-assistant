@@ -43,17 +43,49 @@ AI 民生百事通是一款面向社区居民的轻量化 AI 民生服务应用�
 ## 📁 项目结构
 
 ```
-├── docs/               # 项目文档
-│   ├── 项目愿景.md       # 项目愿景与目标
-│   ├── 迭代记录.md       # 开发迭代日志
-│   ├── 技术方案.md       # 技术架构与方案
-│   └── Git团队协作规范.md  # Git 分支与协作规范
-├── ideas/              # 想法与灵感记录
-│   └── 初版想法.md      # 项目最初的idea
+├── AGENTS.md           # AI 在本仓库中的强约束执行规则
+├── project-governance/ # 项目架构管理：仓库结构、依赖、环境与发布规则
+├── docs/               # 项目文档总目录
+│   ├── README.md       # 文档导航：每份文档是干什么的、什么时候看
+│   ├── 01-product/     # 产品需求和页面原型
+│   ├── 02-architecture/# 技术架构、接口、数据库设计
+│   ├── 03-delivery/    # 任务拆分、测试与验收
+│   ├── 04-ai-collaboration/ # AI 协作与 Prompt 规范
+│   └── 05-team/        # Git 与团队协作规范
 ├── src/                # 源代码（待开发）
 ├── README.md           # 项目说明
 └── package.json        # 项目配置
 ```
+
+---
+
+## 📚 文档入口
+
+如果你是第一次看这个项目，建议先按下面顺序进入：
+
+1. [docs/README.md](D:/00good-toman/docs/README.md)
+   作用：总导航，告诉你每份文档是干什么的、什么时候用。
+2. [docs/01-product/产品需求文档PRD.md](D:/00good-toman/docs/01-product/产品需求文档PRD.md)
+   作用：理解项目目标、场景和 MVP 范围。
+3. [docs/02-architecture/技术架构与开发计划.md](D:/00good-toman/docs/02-architecture/技术架构与开发计划.md)
+   作用：理解技术路线、模块边界和开发阶段。
+4. [docs/03-delivery/全流程开发执行蓝图.md](D:/00good-toman/docs/03-delivery/全流程开发执行蓝图.md)
+   作用：按阶段和模块驱动从原型到上线的实际开发推进。
+5. [docs/03-delivery/测试与验收清单.md](D:/00good-toman/docs/03-delivery/测试与验收清单.md)
+   作用：理解什么叫“做完”和怎么验收。
+6. [AGENTS.md](D:/00good-toman/AGENTS.md)
+   作用：约束 AI 在本仓库中的执行纪律。
+7. [project-governance/README.md](D:/00good-toman/project-governance/README.md)
+   作用：查看仓库结构、模块边界、环境与发布治理规则。
+
+### 按场景快速找文档
+
+- 做需求分析：看 [docs/01-product/产品需求文档PRD.md](D:/00good-toman/docs/01-product/产品需求文档PRD.md) 和 [docs/01-product/页面原型描述文档.md](D:/00good-toman/docs/01-product/页面原型描述文档.md)
+- 做技术设计：看 [docs/02-architecture/技术架构与开发计划.md](D:/00good-toman/docs/02-architecture/技术架构与开发计划.md)、[docs/02-architecture/接口联调契约文档.md](D:/00good-toman/docs/02-architecture/接口联调契约文档.md)、[docs/02-architecture/数据库表设计与API清单.md](D:/00good-toman/docs/02-architecture/数据库表设计与API清单.md)
+- 做开发交付：看 [docs/03-delivery/全流程开发执行蓝图.md](D:/00good-toman/docs/03-delivery/全流程开发执行蓝图.md)、[docs/03-delivery/项目初始化与任务拆分方案.md](D:/00good-toman/docs/03-delivery/项目初始化与任务拆分方案.md) 和 [docs/03-delivery/测试与验收清单.md](D:/00good-toman/docs/03-delivery/测试与验收清单.md)
+- 用 AI 协作开发：看 [AGENTS.md](D:/00good-toman/AGENTS.md)、[docs/04-ai-collaboration/AI协作与Vibe Coding执行手册.md](D:/00good-toman/docs/04-ai-collaboration/AI协作与Vibe%20Coding执行手册.md)、[docs/04-ai-collaboration/Prompt与AI输出规范文档.md](D:/00good-toman/docs/04-ai-collaboration/Prompt与AI输出规范文档.md)
+- 看团队协作方式：看 [docs/05-team/Git团队协作规范.md](D:/00good-toman/docs/05-team/Git团队协作规范.md)
+- 做仓库结构、依赖治理、环境或发布设计：看 [project-governance/README.md](D:/00good-toman/project-governance/README.md)
 
 ---
 
